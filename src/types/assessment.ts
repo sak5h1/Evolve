@@ -3,6 +3,7 @@ export type AssessmentType = 'quick' | 'detailed';
 export type MaturityLevel = 1 | 2 | 3 | 4 | 5;
 export type Rating = MaturityLevel | 'na';
 export type Feature = 'autoSave' | 'history' | 'notes' | 'benchmark' | 'export' | 'review';
+export type AppDestination = 'home' | 'assessment' | 'results' | 'roadmap';
 export type AppScreen = 'home' | 'questions' | 'results' | 'complete';
 export type ResultsTab = 'overview' | 'analytics' | 'benchmark' | 'areas' | 'gaps' | 'roadmap';
 export type PersistedState = {

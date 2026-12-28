@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { COPY, type CopyText } from '../data/copy';
 import { LEVELS, LEVEL_COLORS, MATURITY_OPTIONS, QUESTIONS } from '../data/assessment';
 import type { AssessmentType, Language, Rating } from '../types/assessment';
@@ -54,9 +54,10 @@ export default function QuestionScreen({
   confidenceIndex: number;
   onCycleConfidence: () => void;
 }) {
+  const compact = useWindowDimensions().width < 520;
   const question = QUESTIONS[questionIndex];
   const [query, setQuery] = useState('');
-  const [showAreaInfo, setShowAreaInfo] = useState(true);
+  const [showAreaInfo, setShowAreaInfo] = useState(!compact);
   const [editingNote, setEditingNote] = useState(false);
   const [noteDraft, setNoteDraft] = useState(note);
   const questionTotal = assessmentType === 'quick' ? 102 : 461;
@@ -79,7 +80,7 @@ export default function QuestionScreen({
       </View>
       <View style={styles.questionHeader}>
         <View style={styles.questionHeaderTitle}>
-          <Text style={[styles.questionScreenTitle, { color: palette.text }]}>Assessment Information</Text>
+          <Text style={[styles.questionScreenTitle, compact && styles.questionScreenTitleCompact, { color: palette.text }]}>Assessment Information</Text>
           <Text style={[styles.questionMetadata, { color: palette.muted }]}>
             {company}  ·  {t.nextStep} {questionIndex + 1} of {questionTotal}
           </Text>
@@ -164,22 +165,6 @@ export default function QuestionScreen({
         <Text style={[styles.questionPrompt, { color: palette.text }]}>{language === 'id' ? question.promptId : question.prompt}</Text>
         <Text style={[styles.guidanceHint, { color: palette.muted }]}>ⓘ  Tap a maturity level for assessment guidance.</Text>
 
-        <View style={styles.questionNavigation}>
-          <Pressable
-            accessibilityRole="button"
-            disabled={questionIndex === 0}
-            onPress={onBack}
-            style={[styles.previousQuestionButton, { backgroundColor: palette.surfaceRaised, opacity: questionIndex === 0 ? 0.55 : 1 }]}
-          >
-            <Text style={[styles.secondaryButtonText, { color: palette.muted }]}>‹  Previous</Text>
-          </Pressable>
-          <Pressable accessibilityRole="button" onPress={onNext} style={[styles.primaryButton, styles.nextButton]}>
-            <LinearGradient colors={['#079bb6', '#087fce']} style={styles.primaryGradient}>
-              <Text style={styles.primaryButtonText}>{questionIndex === QUESTIONS.length - 1 ? 'Finish Sample' : 'Next'}  ›</Text>
-            </LinearGradient>
-          </Pressable>
-        </View>
-
         <Text style={styles.answerSectionLabel}>◯  Select one maturity level</Text>
         {MATURITY_OPTIONS.map((option) => {
           const selected = answer === option.level;
@@ -207,6 +192,22 @@ export default function QuestionScreen({
             </Pressable>
           );
         })}
+
+        <View style={styles.questionNavigation}>
+          <Pressable
+            accessibilityRole="button"
+            disabled={questionIndex === 0}
+            onPress={onBack}
+            style={[styles.previousQuestionButton, { backgroundColor: palette.surfaceRaised, opacity: questionIndex === 0 ? 0.55 : 1 }]}
+          >
+            <Text style={[styles.secondaryButtonText, { color: palette.muted }]}>‹  Previous</Text>
+          </Pressable>
+          <Pressable accessibilityRole="button" onPress={onNext} style={[styles.primaryButton, styles.nextButton]}>
+            <LinearGradient colors={['#079bb6', '#087fce']} style={styles.primaryGradient}>
+              <Text style={styles.primaryButtonText}>{questionIndex === QUESTIONS.length - 1 ? 'Finish Sample' : 'Next'}  ›</Text>
+            </LinearGradient>
+          </Pressable>
+        </View>
 
         <View style={styles.noteCard}>
           <View style={styles.noteHeading}>

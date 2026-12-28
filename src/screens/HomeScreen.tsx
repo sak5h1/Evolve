@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useWindowDimensions, Pressable, ScrollView, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { COPY } from '../data/copy';
@@ -18,6 +19,7 @@ type Props = {
 
 export default function HomeScreen({ palette, language, isDark, assessmentType, company, assessor, targetLevel, t, setLanguage, setAssessmentType, setCompany, setAssessor, setTargetLevel, onToggleTheme, onFeature, onStart, onLoadDemo }: Props) {
   const compact = useWindowDimensions().width < 520;
+  const [showMoreTools, setShowMoreTools] = useState(false);
   return (
           <ScrollView
             contentContainerStyle={styles.scrollContent}
@@ -60,9 +62,10 @@ export default function HomeScreen({ palette, language, isDark, assessmentType, 
               style={styles.hero}
             >
               <Text style={styles.heroShield}>⬡</Text>
-              <Text style={styles.heroTitle}>{t.heading}</Text>
-              <Text style={styles.heroSubtitle}>{t.subheading}</Text>
-              <Text style={styles.heroDescription}>{t.description}</Text>
+              <Text style={styles.heroBrand}>PHARMA EVOLVE</Text>
+              <Text style={styles.heroTitle}>{t.homeTitle}</Text>
+              <Text style={styles.heroDescription}>{t.homeDescription}</Text>
+              <Text style={styles.heroInstructions}>{t.homeInstructions}</Text>
               <View style={styles.statsRow}>
                 <Text style={styles.stat}>▣  {assessmentType === 'quick' ? '102' : '461'} {t.questions}</Text>
                 <Text style={styles.stat}>▦  23 {t.areas}</Text>
@@ -70,7 +73,7 @@ export default function HomeScreen({ palette, language, isDark, assessmentType, 
               </View>
             </LinearGradient>
 
-            <SectionCard palette={palette} title={`◎  ${t.assessmentType}`}>
+            <SectionCard palette={palette} title={`${t.stepLabel} 1  ·  ${t.assessmentType}`}>
               <View style={[styles.typeRow, compact && styles.compactColumn]}>
                 <AssessmentCard
                   palette={palette}
@@ -95,7 +98,7 @@ export default function HomeScreen({ palette, language, isDark, assessmentType, 
               </View>
             </SectionCard>
 
-            <SectionCard palette={palette} title={`📝 ${language === 'en' ? 'Assessment Information' : 'Informasi Penilaian'}`}>
+            <SectionCard palette={palette} title={`${t.stepLabel} 2  ·  ${t.assessmentDetails}`}>
               <View style={[styles.inputRow, compact && styles.compactColumn]}>
                 <Field
                   palette={palette}
@@ -113,7 +116,7 @@ export default function HomeScreen({ palette, language, isDark, assessmentType, 
                 />
               </View>
               <Text style={[styles.fieldLabel, { color: palette.muted, marginTop: 18 }]}>{t.target}</Text>
-              <View style={styles.levelRow}>
+              <View style={[styles.levelRow, compact && styles.levelRowCompact]}>
                 {LEVELS.map((level) => {
                   const selected = targetLevel === level;
                   return (
@@ -125,6 +128,7 @@ export default function HomeScreen({ palette, language, isDark, assessmentType, 
                       onPress={() => setTargetLevel(level)}
                       style={[
                         styles.levelCard,
+                        compact && styles.levelCardCompact,
                         {
                           backgroundColor: selected ? palette.selected : palette.surfaceRaised,
                           borderColor: selected ? LEVEL_COLORS[level - 1] : 'transparent',
@@ -132,7 +136,7 @@ export default function HomeScreen({ palette, language, isDark, assessmentType, 
                       ]}
                     >
                       <Text style={[styles.levelNumber, { color: LEVEL_COLORS[level - 1] }]}>{level}</Text>
-                      <Text numberOfLines={1} style={[styles.levelDescription, { color: palette.muted }]}>
+                      <Text numberOfLines={compact ? 2 : 1} style={[styles.levelDescription, compact && styles.levelDescriptionCompact, { color: palette.muted }]}>
                         {t.levelsDesc[level - 1]}
                       </Text>
                     </Pressable>
@@ -141,59 +145,73 @@ export default function HomeScreen({ palette, language, isDark, assessmentType, 
               </View>
             </SectionCard>
 
-            <View style={styles.featureGrid}>
-              {t.features.map(([title, detail], index) => (
-                <Pressable
-                  key={title}
-                  accessibilityRole="button"
-                  onPress={() => onFeature(FEATURE_ACTIONS[index])}
-                  style={[
-                    styles.featureCard,
-                    compact && styles.featureCardCompact,
-                    { backgroundColor: palette.surface, borderColor: palette.border },
-                  ]}
-                >
-                  <Text style={styles.featureIcon}>{FEATURE_ICONS[index]}</Text>
-                  <View style={styles.featureText}>
-                    <Text numberOfLines={1} style={[styles.featureTitle, compact && styles.featureTitleCompact, { color: palette.text }]}>{title}</Text>
-                    <Text numberOfLines={1} style={[styles.featureDetail, compact && styles.featureDetailCompact, { color: palette.muted }]}>{detail}</Text>
-                  </View>
-                </Pressable>
-              ))}
-            </View>
-
             <Pressable accessibilityRole="button" onPress={onStart} style={styles.primaryButton}>
               <LinearGradient colors={['#079bb6', '#397bf2']} style={styles.primaryGradient}>
-                <Text style={styles.primaryButtonText}>{t.start}   ›</Text>
+                <Text style={styles.primaryButtonText}>{t.start}  ›</Text>
               </LinearGradient>
             </Pressable>
 
-            <View style={styles.demoRow}>
-              <DemoButton
-                palette={palette}
-                icon="▷"
-                title={t.demo}
-                detail={`⭐ ${t.demoHigh}`}
-                color="#12ca79"
-                onPress={() => onLoadDemo(4)}
-              />
-              <DemoButton
-                palette={palette}
-                icon="!"
-                title={t.demo}
-                detail={`⚠ ${t.demoLow}`}
-                color="#fb5862"
-                onPress={() => onLoadDemo(2)}
-              />
-              <DemoButton
-                palette={palette}
-                icon="▤"
-                title={t.demo}
-                detail={`▥ ${t.demoBenchmark}`}
-                color="#428bfa"
-                onPress={() => onLoadDemo(3)}
-              />
-            </View>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ expanded: showMoreTools }}
+              onPress={() => setShowMoreTools((value) => !value)}
+              style={[styles.moreToolsToggle, { borderColor: palette.border }]}
+            >
+              <Text style={[styles.moreToolsText, { color: palette.muted }]}>
+                {showMoreTools ? `⌃  ${t.lessTools}` : `⌄  ${t.moreTools}`}
+              </Text>
+            </Pressable>
+
+            {showMoreTools && (
+              <>
+                <View style={styles.featureGrid}>
+                  {t.features.map(([title, detail], index) => (
+                    <Pressable
+                      key={title}
+                      accessibilityRole="button"
+                      onPress={() => onFeature(FEATURE_ACTIONS[index])}
+                      style={[
+                        styles.featureCard,
+                        compact && styles.featureCardCompact,
+                        { backgroundColor: palette.surface, borderColor: palette.border },
+                      ]}
+                    >
+                      <Text style={styles.featureIcon}>{FEATURE_ICONS[index]}</Text>
+                      <View style={styles.featureText}>
+                        <Text numberOfLines={1} style={[styles.featureTitle, compact && styles.featureTitleCompact, { color: palette.text }]}>{title}</Text>
+                        <Text numberOfLines={1} style={[styles.featureDetail, compact && styles.featureDetailCompact, { color: palette.muted }]}>{detail}</Text>
+                      </View>
+                    </Pressable>
+                  ))}
+                </View>
+                <View style={styles.demoRow}>
+                  <DemoButton
+                    palette={palette}
+                    icon="▷"
+                    title={t.demo}
+                    detail={`⭐ ${t.demoHigh}`}
+                    color="#12ca79"
+                    onPress={() => onLoadDemo(4)}
+                  />
+                  <DemoButton
+                    palette={palette}
+                    icon="!"
+                    title={t.demo}
+                    detail={`⚠ ${t.demoLow}`}
+                    color="#fb5862"
+                    onPress={() => onLoadDemo(2)}
+                  />
+                  <DemoButton
+                    palette={palette}
+                    icon="▤"
+                    title={t.demo}
+                    detail={`▥ ${t.demoBenchmark}`}
+                    color="#428bfa"
+                    onPress={() => onLoadDemo(3)}
+                  />
+                </View>
+              </>
+            )}
             <Text style={[styles.brandFooter, { color: palette.muted }]}>PHARMA EVOLVE  ·  FORGE QUANTUM SOLUTION</Text>
           </ScrollView>
 

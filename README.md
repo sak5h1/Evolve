@@ -23,6 +23,7 @@ the QR code with Expo Go. `npm run web` starts the web preview and
 - `src/theme/` contains colors and shared styles.
 - `src/types/`, `src/storage/`, and `src/utils/` hold shared types, persistence,
   and helpers.
+- Navigation uses a sidebar on wide screens and a bottom tab bar on phones.
 
 The assessment landing screen follows the supplied BPOM 2025 reference. The app
 includes a five-question sample flow, assessment workspace, static results

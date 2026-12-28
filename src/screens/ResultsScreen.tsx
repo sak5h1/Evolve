@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { GMP_AREAS, ROADMAP_ACTIONS, RESULT_TABS } from '../data/assessment';
 import { isMaturityLevel } from '../utils/maturity';
 import type { AssessmentType, MaturityLevel, Rating, ResultsTab } from '../types/assessment';
@@ -36,6 +36,7 @@ export default function ResultsScreen({
   onToggleAction: (action: string) => void;
   onExport: () => void;
 }) {
+  const compact = useWindowDimensions().width < 520;
   const numericAnswers = Object.values(answers).filter(isMaturityLevel);
   const score = numericAnswers.length
     ? numericAnswers.reduce((sum, value) => sum + value, 0) / numericAnswers.length
@@ -96,7 +97,7 @@ export default function ResultsScreen({
             <MetricCard palette={palette} title="⚠  Risk Score" value={String(riskScore)} subtitle={riskScore > 70 ? 'High Risk' : 'Moderate Risk'} color="#f04c50" />
             <MetricCard palette={palette} title="◎  Gap to Target" value={gap.toFixed(1)} subtitle={`to Level ${targetLevel}`} color="#f2a51b" />
             <MetricCard palette={palette} title="☑  Completion" value={`${completion}%`} subtitle={`${answeredCount}/${totalQuestions}`} color="#22c879" />
-            <MetricCard palette={palette} title="▥  vs Industry" value={score >= 3.2 ? '↑' : '↓'} subtitle="Global avg: 3.2" color={score >= 3.2 ? '#20c985' : '#f04c50'} />
+            <MetricCard palette={palette} wide={compact} title="▥  vs Industry" value={score >= 3.2 ? '↑' : '↓'} subtitle="Global avg: 3.2" color={score >= 3.2 ? '#20c985' : '#f04c50'} />
           </View>
           <View style={styles.resultsColumns}>
             <View style={[styles.resultPanel, { backgroundColor: palette.surface, borderColor: palette.border }]}>
@@ -232,18 +233,20 @@ function MetricCard({
   value,
   subtitle,
   color,
+  wide = false,
 }: {
   palette: Palette;
   title: string;
   value: string;
   subtitle: string;
   color: string;
+  wide?: boolean;
 }) {
   return (
-    <View style={[styles.metricCard, { backgroundColor: palette.surface, borderColor: palette.border }]}>
-      <Text numberOfLines={1} style={[styles.metricTitle, { color: palette.muted }]}>{title}</Text>
-      <Text style={[styles.metricValue, { color }]}>{value}</Text>
-      <Text numberOfLines={1} style={[styles.metricSubtitle, { color: palette.muted }]}>{subtitle}</Text>
+    <View style={[styles.metricCard, wide && styles.metricCardWide, { backgroundColor: palette.surface, borderColor: palette.border }]}>
+      <Text numberOfLines={1} style={[styles.metricTitle, wide && styles.metricTitleWide, { color: palette.muted }]}>{title}</Text>
+      <Text style={[styles.metricValue, wide && styles.metricValueWide, { color }]}>{value}</Text>
+      <Text numberOfLines={1} style={[styles.metricSubtitle, wide && styles.metricSubtitleWide, { color: palette.muted }]}>{subtitle}</Text>
     </View>
   );
 }

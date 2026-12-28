@@ -1,9 +1,10 @@
 import { StatusBar } from 'expo-status-bar';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useRef, useState } from 'react';
-import { Alert, SafeAreaView, Share, View } from 'react-native';
+import { Alert, SafeAreaView, Share, useWindowDimensions, View } from 'react-native';
 import { COPY } from './data/copy';
 import { FEATURE_ACTIONS, QUESTIONS } from './data/assessment';
+import AppNavigation from './components/AppNavigation';
 import CompletionScreen from './screens/CompletionScreen';
 import HomeScreen from './screens/HomeScreen';
 import QuestionScreen from './screens/QuestionScreen';
@@ -15,6 +16,7 @@ import { PALETTES } from './theme/palette';
 import styles from './theme/styles';
 import type {
   AppScreen,
+  AppDestination,
   AssessmentType,
   Feature,
   Language,
@@ -50,6 +52,7 @@ export default function App() {
   const storageErrorReported = useRef(false);
   const t = COPY[language];
   const palette = isDark ? PALETTES.dark : PALETTES.light;
+  const desktopLayout = useWindowDimensions().width >= 860;
 
   useEffect(() => {
     const timeout = setTimeout(() => setShowSplash(false), 2200);
@@ -238,6 +241,32 @@ export default function App() {
     setScreen('results');
   };
 
+  const navigateTo = (destination: AppDestination) => {
+    if (destination === 'home') {
+      setScreen('home');
+    } else if (destination === 'assessment') {
+      if (screen === 'home' && Object.keys(answers).length === 0) {
+        startAssessment();
+      } else {
+        setScreen('questions');
+      }
+    } else if (destination === 'results') {
+      viewResults();
+    } else {
+      setResultsTab('roadmap');
+      setScreen('results');
+    }
+  };
+
+  const activeDestination: AppDestination =
+    screen === 'home'
+      ? 'home'
+      : screen === 'questions'
+        ? 'assessment'
+        : screen === 'results' && resultsTab === 'roadmap'
+          ? 'roadmap'
+          : 'results';
+
   const toggleAction = (action: string) => {
     setCompletedActions((current) =>
       current.includes(action) ? current.filter((item) => item !== action) : [...current, action],
@@ -259,79 +288,111 @@ export default function App() {
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: palette.background }]}>
       <StatusBar style={isDark ? 'light' : 'dark'} />
-      <View style={styles.app}>
-        {screen === 'home' && (
-          <HomeScreen
+      <View style={[styles.app, desktopLayout && styles.appDesktop]}>
+        {desktopLayout && (
+          <AppNavigation
+            active={activeDestination}
+            desktop
+            labels={{
+              home: t.navHome,
+              assessment: t.navAssessment,
+              results: t.navResults,
+              roadmap: t.navRoadmap,
+              group: t.navGroup,
+            }}
             palette={palette}
-            language={language}
-            isDark={isDark}
-            assessmentType={assessmentType}
-            company={company}
-            assessor={assessor}
-            targetLevel={targetLevel}
-            t={t}
-            setLanguage={setLanguage}
-            setAssessmentType={setAssessmentType}
-            setCompany={setCompany}
-            setAssessor={setAssessor}
-            setTargetLevel={setTargetLevel}
-            onToggleTheme={() => setIsDark((value) => !value)}
-            onFeature={showFeature}
-            onStart={startAssessment}
-            onLoadDemo={loadDemo}
+            onSelect={navigateTo}
           />
         )}
-        {screen === 'questions' && (
-          <QuestionScreen
+        <View style={styles.mainContent}>
+          {screen === 'home' && (
+            <HomeScreen
+              palette={palette}
+              language={language}
+              isDark={isDark}
+              assessmentType={assessmentType}
+              company={company}
+              assessor={assessor}
+              targetLevel={targetLevel}
+              t={t}
+              setLanguage={setLanguage}
+              setAssessmentType={setAssessmentType}
+              setCompany={setCompany}
+              setAssessor={setAssessor}
+              setTargetLevel={setTargetLevel}
+              onToggleTheme={() => setIsDark((value) => !value)}
+              onFeature={showFeature}
+              onStart={startAssessment}
+              onLoadDemo={loadDemo}
+            />
+          )}
+          {screen === 'questions' && (
+            <QuestionScreen
+              palette={palette}
+              t={t}
+              language={language}
+              company={company}
+              questionIndex={questionIndex}
+              allAnswers={answers}
+              answeredCount={Object.keys(answers).length}
+              answer={answers[questionIndex]}
+              note={notes[questionIndex] ?? ''}
+              flagged={flagged.includes(questionIndex)}
+              assessmentType={assessmentType}
+              onBack={() => moveQuestion(-1)}
+              onNext={() => moveQuestion(1)}
+              onSelectQuestion={setQuestionIndex}
+              onSelect={(level) => setAnswers((current) => ({ ...current, [questionIndex]: level }))}
+              onSaveNote={(value) => setNotes((current) => ({ ...current, [questionIndex]: value }))}
+              onToggleFlag={() =>
+                setFlagged((current) =>
+                  current.includes(questionIndex)
+                    ? current.filter((index) => index !== questionIndex)
+                    : [...current, questionIndex],
+                )
+              }
+              onShowResults={viewResults}
+              attachedFile={attachedFile}
+              onToggleAttachment={() => setAttachedFile((value) => !value)}
+              confidenceIndex={confidenceIndex}
+              onCycleConfidence={() => setConfidenceIndex((value) => (value + 1) % 4)}
+            />
+          )}
+          {screen === 'results' && (
+            <ResultsScreen
+              palette={palette}
+              company={company}
+              assessor={assessor}
+              targetLevel={targetLevel}
+              answers={answers}
+              assessmentType={assessmentType}
+              activeTab={resultsTab}
+              completedActions={completedActions}
+              onTabChange={setResultsTab}
+              onBack={() => setScreen('home')}
+              onEdit={() => setScreen('questions')}
+              onToggleAction={toggleAction}
+              onExport={() => void shareSummary()}
+            />
+          )}
+          {screen === 'complete' && (
+            <CompletionScreen palette={palette} t={t} onViewResults={viewResults} onHome={() => setScreen('home')} />
+          )}
+        </View>
+        {!desktopLayout && (
+          <AppNavigation
+            active={activeDestination}
+            desktop={false}
+            labels={{
+              home: t.navHome,
+              assessment: t.navAssessment,
+              results: t.navResults,
+              roadmap: t.navRoadmap,
+              group: t.navGroup,
+            }}
             palette={palette}
-            t={t}
-            language={language}
-            company={company}
-            questionIndex={questionIndex}
-            allAnswers={answers}
-            answeredCount={Object.keys(answers).length}
-            answer={answers[questionIndex]}
-            note={notes[questionIndex] ?? ''}
-            flagged={flagged.includes(questionIndex)}
-            assessmentType={assessmentType}
-            onBack={() => moveQuestion(-1)}
-            onNext={() => moveQuestion(1)}
-            onSelectQuestion={setQuestionIndex}
-            onSelect={(level) => setAnswers((current) => ({ ...current, [questionIndex]: level }))}
-            onSaveNote={(value) => setNotes((current) => ({ ...current, [questionIndex]: value }))}
-            onToggleFlag={() =>
-              setFlagged((current) =>
-                current.includes(questionIndex)
-                  ? current.filter((index) => index !== questionIndex)
-                  : [...current, questionIndex],
-              )
-            }
-            onShowResults={viewResults}
-            attachedFile={attachedFile}
-            onToggleAttachment={() => setAttachedFile((value) => !value)}
-            confidenceIndex={confidenceIndex}
-            onCycleConfidence={() => setConfidenceIndex((value) => (value + 1) % 4)}
+            onSelect={navigateTo}
           />
-        )}
-        {screen === 'results' && (
-          <ResultsScreen
-            palette={palette}
-            company={company}
-            assessor={assessor}
-            targetLevel={targetLevel}
-            answers={answers}
-            assessmentType={assessmentType}
-            activeTab={resultsTab}
-            completedActions={completedActions}
-            onTabChange={setResultsTab}
-            onBack={() => setScreen('home')}
-            onEdit={() => setScreen('questions')}
-            onToggleAction={toggleAction}
-            onExport={() => void shareSummary()}
-          />
-        )}
-        {screen === 'complete' && (
-          <CompletionScreen palette={palette} t={t} onViewResults={viewResults} onHome={() => setScreen('home')} />
         )}
       </View>
       <FeatureModal

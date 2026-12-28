@@ -74,7 +74,6 @@ export const RESULT_TABS: { id: ResultsTab; label: string }[] = [
   { id: 'benchmark', label: '◎  Benchmark' },
   { id: 'areas', label: '▤  Areas' },
   { id: 'gaps', label: '◇  Gaps' },
-  { id: 'roadmap', label: '⚑  Roadmap' },
 ];
 
 export const LEVELS: MaturityLevel[] = [1, 2, 3, 4, 5];
