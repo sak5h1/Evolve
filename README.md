@@ -10,26 +10,39 @@ npm install
 npm start
 ```
 
-To connect a phone over Wi-Fi, use:
-npm start -- --host lan
+`npm start` starts the JavaScript development server. It does not install or
+launch Expo Go. Use `npm run android` to build and run the native app in an
+Android emulator. For web, use `npm run web`; `npm run typecheck` checks
+TypeScript.
 
-Use the Expo CLI prompts to open the app in an iOS or Android simulator, or scan
-the QR code with Expo Go. `npm run web` starts the web preview and
-`npm run typecheck` checks TypeScript.
+## Run in the iOS Simulator (native Xcode app)
 
-## Installable Android app
+Generate the Xcode project and install its CocoaPods dependencies with:
 
-To build a standalone Android APK locally (no Expo Go or development server),
-run:
+```sh
+npm run prepare:ios-native
+```
+
+Start the development server with `npm start`, then open the workspace:
+
+```sh
+open ios/PharmaEvolve.xcworkspace
+```
+
+In Xcode, select the `PharmaEvolve` scheme and an iOS Simulator destination,
+then press **Run**. This builds and launches the native app in the simulator;
+Expo Go is not used.
+
+## Android release APK (when ready)
+
+The release APK is not needed for emulator development. When ready to create
+one, run:
 
 ```sh
 npm run build:android-apk
 ```
 
-The release APK is generated at
-`android/app/build/outputs/apk/release/app-release.apk`. Transfer that file to
-your Android device and open it to install, or install a connected device with
-`adb install -r android/app/build/outputs/apk/release/app-release.apk`.
+The APK is generated at `android/app/build/outputs/apk/release/app-release.apk`.
 
 ## Project structure
 

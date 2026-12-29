@@ -8,6 +8,7 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
+      "bundleIdentifier": "com.forgequantum.pharmaevolve",
       "supportsTablet": true
     },
     "android": {

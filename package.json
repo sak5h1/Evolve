@@ -23,6 +23,7 @@
     "android": "expo run:android",
     "build:android-apk": "expo prebuild --platform android --no-install && cd android && ./gradlew assembleRelease",
     "ios": "expo run:ios",
+    "prepare:ios-native": "expo prebuild --platform ios --no-install && cd ios && pod install",
     "web": "expo start --web",
     "typecheck": "tsc --noEmit"
   },
