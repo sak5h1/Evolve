@@ -10,9 +10,26 @@ npm install
 npm start
 ```
 
+To connect a phone over Wi-Fi, use:
+npm start -- --host lan
+
 Use the Expo CLI prompts to open the app in an iOS or Android simulator, or scan
 the QR code with Expo Go. `npm run web` starts the web preview and
 `npm run typecheck` checks TypeScript.
+
+## Installable Android app
+
+To build a standalone Android APK locally (no Expo Go or development server),
+run:
+
+```sh
+npm run build:android-apk
+```
+
+The release APK is generated at
+`android/app/build/outputs/apk/release/app-release.apk`. Transfer that file to
+your Android device and open it to install, or install a connected device with
+`adb install -r android/app/build/outputs/apk/release/app-release.apk`.
 
 ## Project structure
 

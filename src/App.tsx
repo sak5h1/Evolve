@@ -1,7 +1,7 @@
 import { StatusBar } from 'expo-status-bar';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useRef, useState } from 'react';
-import { Alert, SafeAreaView, Share, useWindowDimensions, View } from 'react-native';
+import { Alert, Platform, SafeAreaView, Share, useWindowDimensions, View } from 'react-native';
 import { COPY } from './data/copy';
 import { FEATURE_ACTIONS, QUESTIONS } from './data/assessment';
 import AppNavigation from './components/AppNavigation';
@@ -52,7 +52,8 @@ export default function App() {
   const storageErrorReported = useRef(false);
   const t = COPY[language];
   const palette = isDark ? PALETTES.dark : PALETTES.light;
-  const desktopLayout = useWindowDimensions().width >= 860;
+  const windowWidth = useWindowDimensions().width;
+  const desktopLayout = Platform.OS === 'web' && windowWidth >= 860;
 
   useEffect(() => {
     const timeout = setTimeout(() => setShowSplash(false), 2200);
